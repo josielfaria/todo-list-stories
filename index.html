@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>To-Do List de Histórias</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        background-color: #eaf4ec; /* Fundo verde claro */
+        color: #333;
+        padding: 20px;
+      }
+      h1 {
+        color: #40674d;
+        text-align: center;
+        margin-bottom: 30px;
+      }
+      .story-card {
+        border-left: 5px solid #40674d;
+        background-color: #ffffff; /* Cards mais claros */
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      }
+      .description-box {
+        border: 1px solid #c8e1cd; /* Borda verde clara */
+        background-color: #f6fdf7; /* Fundo ainda mais claro */
+        padding: 10px;
+        border-radius: 6px;
+        margin: 10px 0;
+        font-size: 14px;
+      }
+      input[type="checkbox"] {
+        accent-color: #40674d;
+      }
+      .btn-custom {
+        background-color: #40674d;
+        color: #fff;
+      }
+      .btn-custom:hover {
+        background-color: #2e4e38;
+        color: #fff;
+      }
+      ul {
+        margin-left: 1rem;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>To-Do List - Histórias</h1>
+    <div id="stories" class="container"></div>
+    <div class="container">
+      <p><b>RN:</b> Regra de Negócio</p>
+      <p><b>CT:</b> Contrato Back e Front</p>
+    </div>
+    <div class="text-center mt-4">
+      <button class="btn btn-custom me-2" onclick="resetAll()">
+        Resetar Tudo
+      </button>
+      <button class="btn btn-custom" onclick="exportarJSON()">
+        Exportar JSON
+      </button>
+    </div>
+
+    <script>
+      const historias = [
+        {
+          titulo: "Tela Login",
+          subtasks: [
+            "[FRONT] Ajustar Resposividade",
+            "[FRONT] Ajustar cor hover botão cadastro",
+            "[FRONT] Remover container da tela de login",
+          ],
+        },
+        {
+          titulo: "Tela Cadastro",
+          subtasks: ["[FRONT] Ajustar Resposividade", "[FRONT] Adicionar Logo"],
+        },
+        {
+          titulo: "Menu",
+          subtasks: [
+            "[FRONT] Ajustar Resposividade",
+            "[FRONT] Ajustar Identidade Visual",
+          ],
+        },
+        {
+          titulo: "Tela Video Aulas",
+          subtasks: ["[FRONT] Verificar Responsividade"],
+        },
+        {
+          titulo: "Tela Gerenciar Alunos",
+          subtasks: [
+            "[FRONT] Alterar identidade visual da table (mudar cores)",
+            "[FRONT] Ajustar layout das cols da table",
+            '[FRONT] Remover Selecionar Perfil do botão "Gerenciar Aulas" e "Editar Alunos"',
+            '[FRONT] Ajustar layout modal do botão "Excluir Aluno"',
+          ],
+        },
+        {
+          titulo: "Tela Gerenciar Usuários",
+          subtasks: [
+            "[FRONT] Alterar identidade visual da table (mudar cores)",
+            "[FRONT] Ajustar layout das cols da table",
+            '[FRONT] Remover Selecionar Perfil do botão "Editar Usuario"',
+            '[FRONT] Ajustar layout modal do botão "Excluir Usuário"',
+          ],
+        },
+        {
+          titulo: "Tela Gerenciar Aulas Gratuitas",
+          subtasks: [
+            "[FRONT] Alterar identidade visual (mudar cores)",
+            "[FRONT] Ajustar layout das cols da table",
+            '[FRONT] Remover Selecionar Perfil do botão "Editar Usuario"',
+            '[FRONT] Ajustar layout modal do botão "Excluir Usuário"',
+          ],
+        },
+        {
+          titulo: "Salvar Progresso Aluno",
+          descricao: `<div class='description-box'><b>RN:</b> Salvar/Sobrescrever a cada minuto o progresso do curso.<br>Deverá salvar um progresso por curso (library).<br><b>CT:</b> (verificar)</div>`,
+          subtasks: [
+            "[BACK] Salvar progresso do aluno com ultima aula com id_video e tempo atual",
+            "[BACK] Criar endpoint para front consultar o vídeo específico do progresso salvo",
+            "[FRONT] Criar thumbnail com ação de redirecionamento na tela inicial para cada progresso salvo",
+          ],
+        },
+        {
+          titulo:
+            "Criar filtro para tabelas e configurações de aulas gratuitas",
+          descricao: `<div class='description-box'><b>RN:</b> Deverá permitir filtrar itens da tabela ou configurações</div>`,
+          subtasks: [
+            "[FRONT] Tela Gerenciar Alunos - criar input text para filtrar alunos",
+            "[FRONT] Tela Gerenciar Usuário - criar input text para filtrar usuarios",
+            "[FRONT] Tela Gerenciar Aulas Gratuitas - criar input text para filtrar configuracao de aulas gratuitas",
+          ],
+        },
+        {
+          titulo: "Criar senha temporaria para cadastro",
+          descricao: `<div class='description-box'><b>RN:</b> Validade da senha 1h. Senha deve ser utilizada uma única vez e excluída após o cadastro concluído.<br>Utilizar https://publicapi.dev/random-data-api para gerar senha aleatória.<br>Sistema deve permitir desligar o uso obrigatório da senha de permissão.<br><b>CT:</b> { password: string, date_end: Date, expired: boolean }</div>`,
+          subtasks: [
+            "[BACK] Salvar configuracao senha de permissao",
+            "[BACK] Criar endpoint para front consultar se senha de permissão está ligada para cadastro",
+            "[BACK] Ajustar metodo de cadastro para senha de permissão não ser obrigatório quando estiver desligada",
+            "[BACK] Excluir senha de permissão após cadastro concluído",
+            "[FRONT] Verificar na tela de cadastro se senha de permissão está desligada e esconder o input",
+          ],
+        },
+      ];
+
+      function render() {
+        const container = document.getElementById("stories");
+        container.innerHTML = "";
+
+        historias.forEach((story, i) => {
+          const card = document.createElement("div");
+          card.className = "card mb-3 story-card";
+
+          const cardBody = document.createElement("div");
+          cardBody.className = "card-body";
+
+          const globalCheckbox = document.createElement("input");
+          globalCheckbox.type = "checkbox";
+          globalCheckbox.checked = getGlobalChecked(i);
+          globalCheckbox.className = "form-check-input me-2";
+          globalCheckbox.onclick = (e) => toggleGlobalCheck(i, e);
+
+          const title = document.createElement("span");
+          title.textContent = story.titulo;
+          title.style.fontWeight = "bold";
+
+          cardBody.appendChild(globalCheckbox);
+          cardBody.appendChild(title);
+
+          if (story.descricao) {
+            const descDiv = document.createElement("div");
+            descDiv.innerHTML = story.descricao;
+            cardBody.appendChild(descDiv);
+          }
+
+          const ul = document.createElement("ul");
+          ul.className = "list-unstyled mt-2";
+          story.subtasks.forEach((task, j) => {
+            const li = document.createElement("li");
+            const id = `s${i}t${j}`;
+            const checked = localStorage.getItem(id) === "true";
+
+            const input = document.createElement("input");
+            input.type = "checkbox";
+            input.id = id;
+            input.checked = checked;
+            input.className = "form-check-input me-2";
+            input.onchange = () => toggleCheck(id, i);
+
+            li.appendChild(input);
+            li.appendChild(document.createTextNode(task));
+            ul.appendChild(li);
+          });
+
+          cardBody.appendChild(ul);
+          card.appendChild(cardBody);
+          container.appendChild(card);
+        });
+      }
+
+      function toggleCheck(id, storyIndex) {
+        const val = document.getElementById(id).checked;
+        localStorage.setItem(id, val);
+        updateGlobalCheckbox(storyIndex);
+      }
+
+      function toggleGlobalCheck(storyIndex, e) {
+        const checked = e.target.checked;
+        const story = historias[storyIndex];
+        story.subtasks.forEach((_, j) => {
+          const id = `s${storyIndex}t${j}`;
+          localStorage.setItem(id, checked);
+          document.getElementById(id).checked = checked;
+        });
+      }
+
+      function updateGlobalCheckbox(storyIndex) {
+        const story = historias[storyIndex];
+        const allChecked = story.subtasks.every(
+          (_, j) => localStorage.getItem(`s${storyIndex}t${j}`) === "true"
+        );
+        document.querySelectorAll('.story-card input[type="checkbox"]')[
+          storyIndex
+        ].checked = allChecked;
+      }
+
+      function getGlobalChecked(storyIndex) {
+        const story = historias[storyIndex];
+        return story.subtasks.every(
+          (_, j) => localStorage.getItem(`s${storyIndex}t${j}`) === "true"
+        );
+      }
+
+      function resetAll() {
+        if (confirm("Deseja realmente limpar todas as marcações?")) {
+          localStorage.clear();
+          render();
+        }
+      }
+
+      function exportarJSON() {
+        const data = {};
+        historias.forEach((story, i) => {
+          story.subtasks.forEach((_, j) => {
+            const id = `s${i}t${j}`;
+            data[id] = localStorage.getItem(id) === "true";
+          });
+        });
+        const blob = new Blob([JSON.stringify(data, null, 2)], {
+          type: "application/json",
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "todo-list.json";
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      render();
+    </script>
+  </body>
+</html>
